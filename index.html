@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard - Cybersecurity Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .dark-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .dark-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(180deg);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, var(--primary-color)20, var(--secondary-color)20);
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .danger { color: var(--danger-color); }
+        .warning { color: var(--warning-color); }
+        .success { color: var(--success-color); }
+        .primary { color: var(--primary-color); }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: var(--danger-color);
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #059669;
+            border-color: var(--success-color);
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #d97706;
+            border-color: var(--warning-color);
+        }
+
+        .phishing-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+        }
+
+        .phishing-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .phishing-item:last-child {
+            border-bottom: none;
+        }
+
+        .phishing-url {
+            font-family: monospace;
+            background: var(--bg-color);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .risk-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .risk-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .risk-medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .risk-low {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .rating-container {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .star {
+            font-size: 1.5rem;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .star.active {
+            color: #fbbf24;
+        }
+
+        .live-feed {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+        }
+
+        .feed-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .feed-item:last-child {
+            border-bottom: none;
+        }
+
+        .security-tip {
+            background: linear-gradient(135deg, var(--success-color)20, var(--primary-color)20);
+            border-left: 4px solid var(--success-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0.5rem;
+        }
+
+        .tip-icon {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+
+        .map-container {
+            height: 400px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 1rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: width 0.3s ease;
+        }
+
+        .mobile-nav {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-nav {
+                display: block;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                🛡️ PhishGuard
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showPage('dashboard')" class="active">Dashboard</a></li>
+                <li><a href="#" onclick="showPage('breach-check')">Breach Check</a></li>
+                <li><a href="#" onclick="showPage('deepfake')">Deepfake Detection</a></li>
+                <li><a href="#" onclick="showPage('alerts')">Security Alerts</a></li>
+                <li><a href="#" onclick="showPage('community')">Community</a></li>
+                <li><a href="#" onclick="showPage('ip-tracker')">IP Tracker</a></li>
+            </ul>
+            <button class="dark-toggle" onclick="toggleDarkMode()">🌙</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="hero">
+                <h1>PhishGuard Dashboard</h1>
+                <p>Real-time phishing detection and cybersecurity monitoring</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number danger">1,247</div>
+                    <div>Phishing URLs Detected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number warning">89</div>
+                    <div>Suspicious Domains</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number success">45,892</div>
+                    <div>URLs Verified Safe</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number primary">2,341</div>
+                    <div>Active Users</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>URL Analysis</h2>
+                <div class="input-group">
+                    <label for="url-input">Enter URL to analyze:</label>
+                    <input type="text" id="url-input" placeholder="https://example.com">
+                </div>
+                <button class="btn" onclick="analyzeURL()">🔍 Analyze URL</button>
+                <div id="url-result"></div>
+            </div>
+
+            <div class="card">
+                <h2>Recent Phishing Threats</h2>
+                <div class="phishing-list" id="phishing-list">
+                    <!-- Phishing items will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Threat Analytics</h2>
+                <canvas id="threatChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Breach Check Page -->
+        <div id="breach-check" class="page">
+            <div class="card">
+                <h2>🔍 Data Breach Check</h2>
+                <p>Check if your email has been compromised in known data breaches</p>
+                
+                <div class="input-group">
+                    <label for="email-input">Enter your email address:</label>
+                    <input type="email" id="email-input" placeholder="user@example.com">
+                </div>
+                <button class="btn" onclick="checkBreach()">🔍 Check Breach Status</button>
+                <div id="breach-result"></div>
+            </div>
+
+            <div class="card">
+                <h2>Recent Data Breaches</h2>
+                <div id="recent-breaches">
+                    <div class="alert alert-danger">
+                        <strong>Company XYZ</strong> - 2.3M accounts compromised (Dec 2024)
+                    </div>
+                    <div class="alert alert-warning">
+                        <strong>Service ABC</strong> - 890K accounts affected (Nov 2024)
+                    </div>
+                    <div class="alert alert-danger">
+                        <strong>Platform DEF</strong> - 5.1M accounts breached (Oct 2024)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deepfake Detection Page -->
+        <div id="deepfake" class="page">
+            <div class="card">
+                <h2>🎭 Deepfake Detection</h2>
+                <p>Upload media to detect AI-generated content</p>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab(event, 'image-detection')">Image Detection</button>
+                    <button class="tab" onclick="switchTab(event, 'video-detection')">Video Detection</button>
+                    <button class="tab" onclick="switchTab(event, 'audio-detection')">Audio Detection</button>
+                </div>
+
+                <div id="image-detection" class="tab-content">
+                    <div class="input-group">
+                        <label for="image-upload">Upload Image:</label>
+                        <input type="file" id="image-upload" accept="image/*">
+                    </div>
+                    <button class="btn" onclick="analyzeImage()">🔍 Analyze Image</button>
+                    <div id="image-result"></div>
+                </div>
+
+                <div id="video-detection" class="tab-content" style="display: none;">
+                    <div class="input-group">
+                        <label for="video-upload">Upload Video:</label>
+                        <input type="file" id="video-upload" accept="video/*">
+                    </div>
+                    <button class="btn" onclick="analyzeVideo()">🔍 Analyze Video</button>
+                    <div id="video-result"></div>
+                </div>
+
+                <div id="audio-detection" class="tab-content" style="display: none;">
+                    <div class="input-group">
+                        <label for="audio-upload">Upload Audio:</label>
+                        <input type="file" id="audio-upload" accept="audio/*">
+                    </div>
+                    <button class="btn" onclick="analyzeAudio()">🔍 Analyze Audio</button>
+                    <div id="audio-result"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Alerts Page -->
+        <div id="alerts" class="page">
+            <div class="card">
+                <h2>🚨 Security Alerts & Tips</h2>
+                
+                <div class="security-tip">
+                    <span class="tip-icon">🛡️</span>
+                    <strong>Never click suspicious links</strong> - Always verify the sender before clicking any links in emails or messages.
+                </div>
+
+                <div class="security-tip">
+                    <span class="tip-icon">🔒</span>
+                    <strong>Use strong passwords</strong> - Create unique passwords with a mix of letters, numbers, and symbols.
+                </div>
+
+                <div class="security-tip">
+                    <span class="tip-icon">🔐</span>
+                    <strong>Enable 2FA</strong> - Add an extra layer of security to your accounts with two-factor authentication.
+                </div>
+
+                <div class="security-tip">
+                    <span class="tip-icon">📱</span>
+                    <strong>Keep software updated</strong> - Regular updates patch security vulnerabilities.
+                </div>
+
+                <div class="security-tip">
+                    <span class="tip-icon">💰</span>
+                    <strong>Be cautious of urgent requests</strong> - Scammers often create fake urgency to pressure victims.
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Live Security Alerts</h2>
+                <div class="live-feed" id="security-feed">
+                    <div class="feed-item">
+                        <div>
+                            <strong>High Risk:</strong> New phishing campaign targeting banking customers
+                        </div>
+                        <div>2 min ago</div>
+                    </div>
+                    <div class="feed-item">
+                        <div>
+                            <strong>Medium Risk:</strong> Suspicious domain registered: fake-amazon.net
+                        </div>
+                        <div>15 min ago</div>
+                    </div>
+                    <div class="feed-item">
+                        <div>
+                            <strong>Low Risk:</strong> Certificate expiration warning for multiple sites
+                        </div>
+                        <div>1 hour ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Community Page -->
+        <div id="community" class="page">
+            <div class="card">
+                <h2>🏘️ Community Safety Network</h2>
+                <p>Help protect others by reporting and rating suspicious websites</p>
+                
+                <div class="input-group">
+                    <label for="report-url">Report Suspicious URL:</label>
+                    <input type="text" id="report-url" placeholder="https://suspicious-site.com">
+                </div>
+                <button class="btn btn-danger" onclick="reportURL()">🚨 Report URL</button>
+            </div>
+
+            <div class="card">
+                <h2>Community Ratings</h2>
+                <div class="input-group">
+                    <label for="rate-url">Rate Website:</label>
+                    <input type="text" id="rate-url" placeholder="https://website-to-rate.com">
+                </div>
+                
+                <div class="rating-container">
+                    <span>Safety Rating:</span>
+                    <div id="safety-rating">
+                        <span class="star" onclick="setRating('safety', 1)">★</span>
+                        <span class="star" onclick="setRating('safety', 2)">★</span>
+                        <span class="star" onclick="setRating('safety', 3)">★</span>
+                        <span class="star" onclick="setRating('safety', 4)">★</span>
+                        <span class="star" onclick="setRating('safety', 5)">★</span>
+                    </div>
+                </div>
+
+                <div class="rating-container">
+                    <span>Privacy Rating:</span>
+                    <div id="privacy-rating">
+                        <span class="star" onclick="setRating('privacy', 1)">★</span>
+                        <span class="star" onclick="setRating('privacy', 2)">★</span>
+                        <span class="star" onclick="setRating('privacy', 3)">★</span>
+                        <span class="star" onclick="setRating('privacy', 4)">★</span>
+                        <span class="star" onclick="setRating('privacy', 5)">★</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-success" onclick="submitRating()">⭐ Submit Rating</button>
+            </div>
+
+            <div class="card">
+                <h2>Live Community Feed</h2>
+                <div class="live-feed" id="community-feed">
+                    <div class="feed-item">
+                        <div>User reported: fake-paypal-security.com as phishing</div>
+                        <div>3 min ago</div>
+                    </div>
+                    <div class="feed-item">
+                        <div>89 users marked suspicious-bank.net as spam</div>
+                        <div>12 min ago</div>
+                    </div>
+                    <div class="feed-item">
+                        <div>New rating: amazon.com - Safety: 5★, Privacy: 4★</div>
+                        <div>25 min ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- IP Tracker Page -->
+        <div id="ip-tracker" class="page">
+            <div class="card">
+                <h2>🌍 IP Address Tracker</h2>
+                <p>Track and analyze IP addresses for potential phishing sources</p>
+                
+                <div class="input-group">
+                    <label for="ip-input">Enter IP Address:</label>
+                    <input type="text" id="ip-input" placeholder="192.168.1.1">
+                </div>
+                <button class="btn" onclick="trackIP()">🔍 Track IP</button>
+                <div id="ip-result"></div>
+            </div>
+
+            <div class="card">
+                <h2>IP Location Map</h2>
+                <div class="map-container" id="ip-map">
+                    <div style="text-align: center; color: var(--text-color); opacity: 0.7;">
+                        🗺️ Interactive map will appear here<br>
+                        Enter an IP address to see its location
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Recent Phishing IPs</h2>
+                <div id="malicious-ips">
+                    <div class="phishing-item">
+                        <div>
+                            <span class="phishing-url">203.0.113.45</span>
+                            <span style="margin-left: 1rem;">China - Hosting fake banking site</span>
+                        </div>
+                        <span class="risk-badge risk-high">High Risk</span>
+                    </div>
+                    <div class="phishing-item">
+                        <div>
+                            <span class="phishing-url">198.51.100.23</span>
+                            <span style="margin-left: 1rem;">Russia - Phishing email server</span>
+                        </div>
+                        <span class="risk-badge risk-high">High Risk</span>
+                    </div>
+                    <div class="phishing-item">
+                        <div>
+                            <span class="phishing-url">192.0.2.67</span>
+                            <span style="margin-left: 1rem;">Unknown - Suspicious activity</span>
+                        </div>
+                        <span class="risk-badge risk-medium">Medium Risk</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample phishing data (simulating Kaggle dataset)
+        const phishingData = [
+            { url: "http://secure-bank-update.ml", risk: "high", reports: 156 },
+            { url: "https://paypal-verification.tk", risk: "high", reports: 203 },
+            { url: "http://amazon-security.cf", risk: "medium", reports: 89 },
+            { url: "https://microsoft-support.ga", risk: "high", reports: 178 },
+            { url: "http://apple-id-verify.ml", risk: "medium", reports: 67 },
+            { url: "https://netflix-billing.tk", risk: "low", reports: 34 },
+            { url: "http://facebook-security.cf", risk: "high", reports: 145 },
+            { url: "https://google-account.ga", risk: "medium", reports: 91 }
+        ];
+
+        let currentRating = { safety: 0, privacy: 0 };
+        let isDarkMode = false;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            populatePhishingList();
+            createThreatChart();
+            startLiveUpdates();
+        });
+
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode');
+            document.querySelector('.dark-toggle').textContent = isDarkMode ? '☀️' : '🌙';
+        }
+
+        function analyzeURL() {
+            const url = document.getElementById('url-input').value;
+            const resultDiv = document.getElementById('url-result');
+            
+            if (!url) {
+                resultDiv.innerHTML = '<div class="alert alert-warning">Please enter a URL to analyze.</div>';
+                return;
+            }
+
+            // Simulate URL analysis
+            const isPhishing = Math.random() < 0.3; // 30% chance of being phishing
+            const riskScore = Math.floor(Math.random() * 100);
+            
+            setTimeout(() => {
+                if (isPhishing) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>⚠️ WARNING: Potential Phishing Site!</strong><br>
+                            Risk Score: ${riskScore}/100<br>
+                            This URL shows characteristics of a phishing website.
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ URL appears safe</strong><br>
+                            Risk Score: ${riskScore}/100<br>
+                            No phishing indicators detected.
+                        </div>
+                    `;
+                }
+            }, 2000);
+
+            resultDiv.innerHTML = '<div class="alert alert-warning">🔍 Analyzing URL...</div>';
+        }
+
+        function populatePhishingList() {
+            const listDiv = document.getElementById('phishing-list');
+            listDiv.innerHTML = '';
+            
+            phishingData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'phishing-item';
+                div.innerHTML = `
+                    <div>
+                        <span class="phishing-url">${item.url}</span>
+                        <span style="margin-left: 1rem;">${item.reports} reports</span>
+                    </div>
+                    <span class="risk-badge risk-${item.risk}">${item.risk.toUpperCase()}</span>
+                `;
+                listDiv.appendChild(div);
+            });
+        }
+
+        function createThreatChart() {
+            const ctx = document.getElementById('threatChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Phishing Attempts',
+                        data: [120, 190, 300, 500, 200, 300],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Blocked Threats',
+                        data: [100, 170, 280, 480, 180, 280],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function checkBreach() {
+            const email = document.getElementById('email-input').value;
+            const resultDiv = document.getElementById('breach-result');
+            
+            if (!email) {
+                resultDiv.innerHTML = '<div class="alert alert-warning">Please enter an email address.</div>';
+                return;
+            }
+
+            // Simulate breach check
+            const isBreached = Math.random() < 0.4; // 40% chance of being in breach
+            const breachCount = Math.floor(Math.random() * 5) + 1;
+            
+            setTimeout(() => {
+                if (isBreached) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>⚠️ Email found in ${breachCount} data breach(es)</strong><br>
+                            Your email was found in known data breaches. Consider changing passwords and enabling 2FA.
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${breachCount * 20}%"></div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ No breaches found</strong><br>
+                            Your email was not found in any known data breaches.
+                        </div>
+                    `;
+                }
+            }, 2000);
+
+            resultDiv.innerHTML = '<div class="alert alert-warning">🔍 Checking breach databases...</div>';
+        }
+
+        function switchTab(evt, tabName) {
+            // Hide all tab content
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.style.display = 'none');
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content and mark tab as active
+            document.getElementById(tabName).style.display = 'block';
+            evt.currentTarget.classList.add('active');
+        }
+
+        function analyzeImage() {
+            const fileInput = document.getElementById('image-upload');
+            const resultDiv = document.getElementById('image-result');
+            
+            if (!fileInput.files[0]) {
+                resultDiv.innerHTML = '<div class="alert alert-warning">Please upload an image first.</div>';
+                return;
+            }
+
+            const confidence = Math.floor(Math.random() * 30) + 70; // 70-100% confidence
+            const isDeepfake = Math.random() < 0.2; // 20% chance of being deepfake
+            
+            setTimeout(() => {
+                if (isDeepfake) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>🚨 Potential Deepfake Detected!</strong><br>
+                            Confidence: ${confidence}%<br>
+                            This image may be artificially generated or manipulated.
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ Image appears authentic</strong><br>
+                            Confidence: ${confidence}%<br>
+                            No deepfake indicators detected.
+                        </div>
+                    `;
+                }
+            }, 3000);
+
+            resultDiv.innerHTML = '<div class="alert alert-warning">🔍 Analyzing image for deepfake indicators...</div>';
+        }
+
+        function analyzeVideo() {
+            const fileInput = document.getElementById('video-upload');
+            const resultDiv = document.getElementById('video-result');
+            
+            if (!fileInput.files[0]) {
+                resultDiv.innerHTML = '<div class="alert alert-warning">Please upload a video first.</div>';
+                return;
+            }
+
+            const confidence = Math.floor(Math.random() * 25) + 75; // 75-100% confidence
+            const isDeepfake = Math.random() < 0.3; // 30% chance of being deepfake
+            
+            setTimeout(() => {
+                if (isDeepfake) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>🚨 Potential Deepfake Video Detected!</strong><br>
+                            Confidence: ${confidence}%<br>
+                            Facial inconsistencies and temporal artifacts detected.
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ Video appears authentic</strong><br>
+                            Confidence: ${confidence}%<br>
+                            No deepfake indicators detected.
+                        </div>
+                    `;
+                }
+            }, 5000);
+
+            resultDiv.innerHTML = '<div class="alert alert-warning">🔍 Analyzing video frames for deepfake indicators...</div>';
+        }
+
+        function analyzeAudio() {
+            const fileInput = document.getElementById('audio-upload');
+            const resultDiv = document.getElementById('audio-result');
+            
+            if (!fileInput.files[0]) {
+                resultDiv.innerHTML = '<div class="alert alert-warning">Please upload an audio file first.</div>';
+                return;
+            }
+
+            const confidence = Math.floor(Math.random() * 20) + 80; // 80-100% confidence
+            const isDeepfake = Math.random() < 0.25; // 25% chance of being deepfake
+            
+            setTimeout(() => {
+                if (isDeepfake) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>🚨 Potential Voice Deepfake Detected!</strong><br>
+                            Confidence: ${confidence}%<br>
+                            Spectral irregularities and artifacts detected.
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ Audio appears authentic</strong><br>
+                            Confidence: ${confidence}%<br>
+                            No voice synthesis indicators detected.
+                        </div>
+                    `;
+                }
+            }, 4000);
+
+            resultDiv.innerHTML = '<div class="alert alert-warning">🔍 Analyzing audio for voice synthesis indicators...</div>';
+        }
+
+        function reportURL() {
+            const url = document.getElementById('report-url').value;
+            
+            if (!url) {
+                alert('Please enter a URL to report.');
+                return;
+            }
+
+            // Simulate reporting
+            setTimeout(() => {
+                alert('✅ Thank you! URL has been reported to the community for review.');
+                document.getElementById('report-url').value = '';
+                updateCommunityFeed(`New report: ${url} marked as suspicious`);
+            }, 1000);
+        }
+
+        function setRating(type, rating) {
+            currentRating[type] = rating;
+            const container = document.getElementById(`${type}-rating`);
+            const stars = container.querySelectorAll('.star');
+            
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function submitRating() {
+            const url = document.getElementById('rate-url').value;
+            
+            if (!url) {
+                alert('Please enter a URL to rate.');
+                return;
+            }
+
+            if (currentRating.safety === 0 || currentRating.privacy === 0) {
+                alert('Please provide both safety and privacy ratings.');
+                return;
+            }
+
+            // Simulate rating submission
+            setTimeout(() => {
+                alert('✅ Thank you for your rating! It helps keep the community safe.');
+                document.getElementById('rate-url').value = '';
+                currentRating = { safety: 0, privacy: 0 };
+                document.querySelectorAll('.star').forEach(star => star.classList.remove('active'));
+                updateCommunityFeed(`New rating: ${url} - Safety: ${currentRating.safety}★, Privacy: ${currentRating.privacy}★`);
+            }, 1000);
+        }
+
+        function trackIP() {
+            const ip = document.getElementById('ip-input').value;
+            const resultDiv = document.getElementById('ip-result');
+            const mapDiv = document.getElementById('ip-map');
+            
+            if (!ip) {
+                resultDiv.innerHTML = '<div class="alert alert-warning">Please enter an IP address.</div>';
+                return;
+            }
+
+            // Simulate IP tracking
+            const countries = ['United States', 'China', 'Russia', 'Germany', 'United Kingdom', 'France', 'Japan'];
+            const cities = ['New York', 'Beijing', 'Moscow', 'Berlin', 'London', 'Paris', 'Tokyo'];
+            const isps = ['Comcast', 'China Telecom', 'Rostelecom', 'Deutsche Telekom', 'BT Group', 'Orange', 'NTT'];
+            
+            const randomIndex = Math.floor(Math.random() * countries.length);
+            const country = countries[randomIndex];
+            const city = cities[randomIndex];
+            const isp = isps[randomIndex];
+            const isMalicious = Math.random() < 0.3; // 30% chance of being malicious
+            
+            setTimeout(() => {
+                resultDiv.innerHTML = `
+                    <div class="alert ${isMalicious ? 'alert-danger' : 'alert-success'}">
+                        <strong>IP Address Information:</strong><br>
+                        Location: ${city}, ${country}<br>
+                        ISP: ${isp}<br>
+                        Status: ${isMalicious ? '⚠️ Potentially malicious' : '✅ Clean'}
+                    </div>
+                `;
+                
+                // Update map
+                mapDiv.innerHTML = `
+                    <div style="text-align: center; padding: 2rem;">
+                        <h3>📍 ${city}, ${country}</h3>
+                        <div style="margin: 2rem 0; font-size: 4rem;">🌍</div>
+                        <p>ISP: ${isp}</p>
+                        <p>Status: ${isMalicious ? '⚠️ Flagged' : '✅ Clean'}</p>
+                    </div>
+                `;
+            }, 2000);
+
+            resultDiv.innerHTML = '<div class="alert alert-warning">🔍 Tracking IP address...</div>';
+            mapDiv.innerHTML = '<div style="text-align: center; padding: 2rem;">🔍 Locating IP address...</div>';
+        }
+
+        function updateCommunityFeed(message) {
+            const feed = document.getElementById('community-feed');
+            const newItem = document.createElement('div');
+            newItem.className = 'feed-item';
+            newItem.innerHTML = `
+                <div>${message}</div>
+                <div>Just now</div>
+            `;
+            feed.insertBefore(newItem, feed.firstChild);
+        }
+
+        function startLiveUpdates() {
+            // Simulate live updates every 30 seconds
+            setInterval(() => {
+                const messages = [
+                    'New phishing campaign detected targeting social media users',
+                    'Suspicious domain blocked: fake-microsoft.ml',
+                    'User reported cryptocurrency scam website',
+                    'New malware variant detected in email attachments',
+                    'Certificate authority warning issued for multiple domains'
+                ];
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                const securityFeed = document.getElementById('security-feed');
+                const newItem = document.createElement('div');
+                newItem.className = 'feed-item';
+                newItem.innerHTML = `
+                    <div><strong>Alert:</strong> ${randomMessage}</div>
+                    <div>Just now</div>
+                `;
+                securityFeed.insertBefore(newItem, securityFeed.firstChild);
+                
+                // Remove old items to keep feed manageable
+                if (securityFeed.children.length > 10) {
+                    securityFeed.removeChild(securityFeed.lastChild);
+                }
+            }, 30000);
+        }
+
+        // Update stats periodically
+        setInterval(() => {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const currentValue = parseInt(stat.textContent.replace(/,/g, ''));
+                const increment = Math.floor(Math.random() * 10) + 1;
+                const newValue = currentValue + increment;
+                stat.textContent = newValue.toLocaleString();
+            });
+        }, 60000);
+
+        // Mobile responsiveness
+        window.addEventListener('resize', () => {
+            if (window.innerWidth <= 768) {
+                document.querySelector('.nav-links').style.display = 'none';
+            } else {
+                document.querySelector('.nav-links').style.display = 'flex';
+            }
+        });
+    </script>
+</body>
+</html>
